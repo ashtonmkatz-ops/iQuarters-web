@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0d0906">
+<title>iQuarters — Web</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="game">
+  <canvas id="scene" aria-label="iQuarters game table"></canvas>
+  <div id="vignette"></div>
+  <canvas id="dragCue" aria-hidden="true"></canvas>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- Loading                                                             -->
+  <!-- ------------------------------------------------------------------ -->
+  <div id="loading" class="overlay">
+    <div class="load-inner">
+      <img class="load-logo" src="assets/tex/logo_quarters_00.png" alt="iQuarters">
+      <div class="load-bar"><div id="loadFill"></div></div>
+      <div id="loadText">Loading the bar…</div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- Menus                                                               -->
+  <!-- ------------------------------------------------------------------ -->
+  <div id="menu" class="layer hidden">
+    <div id="scr-title" class="screen active">
+      <div class="title-top">
+        <img class="logo" src="assets/tex/logo_quarters_00.png" alt="iQuarters">
+        <div class="tagline">Sink the quarter. Own the bar.</div>
+      </div>
+      <div class="title-actions">
+        <button class="img-btn" data-action="choose-classic" aria-label="Classic mode">
+          <img src="assets/tex/button_classic_rt_00.png" alt="Classic">
+        </button>
+        <button class="img-btn" data-action="choose-practice" aria-label="Practice mode">
+          <img src="assets/tex/button_practice_rt_00.png" alt="Practice">
+        </button>
+        <button class="img-btn slim" data-action="scores" aria-label="High scores">
+          <img src="assets/tex/ui_highscore.png" alt="High Scores">
+        </button>
+      </div>
+      <div class="title-foot">
+        <div class="menu-links">
+          <button class="link" data-action="rules">How to Play</button>
+          <span class="dot">•</span>
+          <button class="link" data-action="about">About</button>
+          <span class="dot">•</span>
+          <button class="link" id="titleMute">Sound On</button>
+        </div>
+        <div class="version">Browser edition · art &amp; audio from the 2010 iOS release</div>
+      </div>
+    </div>
+
+    <div id="scr-players" class="screen">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h2 id="playersModeTitle">Classic</h2>
+          <p id="playersModeSub">Twelve rounds. Three shots each. Forty quarters.</p>
+        </div>
+        <p class="small-label">How many players?</p>
+        <div class="player-choices">
+          <button class="img-btn pchoice" data-players="1" aria-label="1 player"><img src="assets/tex/button_ply_1_00.png" alt="1"></button>
+          <button class="img-btn pchoice" data-players="2" aria-label="2 players"><img src="assets/tex/button_ply_2_00.png" alt="2"></button>
+          <button class="img-btn pchoice" data-players="3" aria-label="3 players"><img src="assets/tex/button_ply_3_00.png" alt="3"></button>
+          <button class="img-btn pchoice" data-players="4" aria-label="4 players"><img src="assets/tex/button_ply_4_00.png" alt="4"></button>
+        </div>
+        <div id="nameFields" class="name-fields">
+          <label class="name-field"><span>Player 1</span><input id="nameInput" data-p="0" maxlength="12" autocomplete="off" spellcheck="false" placeholder="Player 1"></label>
+        </div>
+        <button class="img-btn play-now" data-action="start" aria-label="Play now">
+          <img src="assets/tex/button_playnow_00.png" alt="Play Now">
+        </button>
+        <button class="link back" data-action="back-title">Back</button>
+      </div>
+    </div>
+
+    <div id="scr-levels" class="screen">
+      <div class="sheet tall scrollable">
+        <div class="sheet-head">
+          <h2>Practice</h2>
+          <p>Pick any layout</p>
+        </div>
+        <div id="levelsGrid" class="levels-grid"></div>
+        <button class="link back" data-action="back-title">Back</button>
+      </div>
+    </div>
+
+    <div id="scr-scores" class="screen">
+      <div class="sheet tall">
+        <div class="sheet-head"><h2>High Scores</h2><p>Local to this browser</p></div>
+        <div id="hsList" class="hs-list"></div>
+        <div class="modal-buttons row">
+          <button class="btn small ghost" id="clearScores">Clear Scores</button>
+          <button class="btn small" data-action="back-title">Back</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="scr-rules" class="screen">
+      <div class="sheet tall scrollable">
+        <div class="sheet-head"><h2>How to Play</h2><p>Flick a quarter into a glass</p></div>
+        <div class="rules-body">
+          <p>Flick the quarter to make it fly toward the glass. The quicker you flick, the farther it flies.</p>
+          <p>Be careful! Miss a shot and one quarter is removed from your available quarters.</p>
+          <p>Bounce a shot off a neighboring object for big ricochet bonus points.</p>
+          <p>The game starts with up to 4 players and 40 quarters per player. Each player gets three shots per round.</p>
+          <h3>Scoring</h3>
+          <table class="score-table">
+            <tr><td>Shot glass</td><td>75</td></tr>
+            <tr><td>Tall glass</td><td>25</td></tr>
+            <tr><td>Short, wide, martini, whiskey, beer</td><td>50</td></tr>
+            <tr><td>Bonus martini</td><td>100</td></tr>
+            <tr><td>Ricochet bonus <em>(per new object)</em></td><td>+10</td></tr>
+            <tr><td>Each unused quarter <em>(end of game)</em></td><td>+5</td></tr>
+          </table>
+          <h3>Controls</h3>
+          <p><b>Touch / mouse:</b> drag on the table to aim (left / right) and set power (up / down), then release to shoot. Drag the side sliders to set angle and power precisely.</p>
+          <p><b>Keyboard:</b> A / D aim · W / S power · Q / E angle · Space shoot · P or Esc pause.</p>
+        </div>
+        <button class="img-btn slim" data-action="back-title" aria-label="Back"><img src="assets/tex/button_left_bk_00.png" alt="Back"></button>
+      </div>
+    </div>
+
+    <div id="scr-about" class="screen">
+      <div class="sheet tall scrollable">
+        <div class="sheet-head"><h2>About</h2><p>iQuarters — browser edition</p></div>
+        <div class="rules-body">
+          <p>This is a fan-made web reimplementation of <b>iQuarters</b>, the 2010 iOS bar game by ITS Games.</p>
+          <p>Every texture, sound effect, mesh and table layout used by this page was extracted from the local iOS application bundle. Nothing is downloaded at runtime; three.js is bundled with the page.</p>
+          <p>The original game engine cannot run in a browser, so the rules, physics and interface were rebuilt in JavaScript using the original art and audio.</p>
+          <p>Not affiliated with or endorsed by ITS Games. Please support the original creators.</p>
+          <p class="dim">Scene layout: 12 classic rounds · 40 quarters per player · shot glass 75 · tall 25 · short / wide / martini / whiskey / beer 50 · bonus martini 100.</p>
+        </div>
+        <button class="img-btn slim" data-action="back-title" aria-label="Back"><img src="assets/tex/button_left_bk_00.png" alt="Back"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- HUD                                                                 -->
+  <!-- ------------------------------------------------------------------ -->
+  <div id="hud" class="layer hidden">
+    <div class="hud-top">
+      <div class="round-box">
+        <div id="hudMode">Classic</div>
+        <div id="hudRound">Round 1 / 12</div>
+      </div>
+      <div class="hud-buttons">
+        <button class="icon-btn" id="btnMute" aria-label="Toggle sound"><img id="muteIcon" src="assets/tex/ui_sound_on.png" alt=""></button>
+        <button class="icon-btn" id="btnFull" aria-label="Toggle fullscreen">⛶</button>
+        <button class="icon-btn pause-btn" id="btnPause" aria-label="Pause">❚❚</button>
+      </div>
+    </div>
+
+    <div id="playerStrip" class="player-strip"></div>
+
+    <div class="coin-badge" id="coinBadge">
+      <img src="assets/tex/cover_coin_00.png" alt="">
+      <div class="coin-badge-text"><span id="quartersLeft">40</span><small>quarters</small></div>
+    </div>
+
+    <div class="hud-bottom">
+      <div class="side-col">
+        <div class="vslider" id="angleSlider">
+          <div class="vslider-track"><div class="vslider-fill" id="angleFill"></div><div class="vslider-knob" id="angleKnob"></div></div>
+        </div>
+      </div>
+
+      <div class="shot-panel">
+        <div id="turnName" class="turn-name">Player 1</div>
+        <div id="shotLine" class="shot-line">Shot 1 of 3</div>
+        <div class="aim-hint" id="aimHint">Drag and release to shoot</div>
+      </div>
+
+      <div class="side-col">
+        <div class="vslider" id="powerSlider">
+          <div class="vslider-track power"><div class="vslider-fill power" id="powerFill"></div><div class="vslider-knob" id="powerKnob"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ------------------------------------------------------------------ -->
+  <!-- Overlays                                                            -->
+  <!-- ------------------------------------------------------------------ -->
+  <div id="pause" class="overlay hidden">
+    <div class="modal">
+      <h2>Paused</h2>
+      <div class="modal-buttons">
+        <button class="btn gold" data-action="resume">Resume</button>
+        <button class="btn" data-action="restart">Restart Game</button>
+        <button class="btn ghost" data-action="quit">Quit to Title</button>
+      </div>
+      <div class="modal-note">P or Esc resumes</div>
+    </div>
+  </div>
+
+  <div id="roundOver" class="overlay hidden">
+    <div class="modal wide">
+      <div class="round-kicker" id="roundKicker">Round 1</div>
+      <h2 id="roundOverTitle">Round Complete</h2>
+      <div id="roundTable" class="round-table"></div>
+      <button class="btn gold" data-action="next-round" id="nextRoundBtn">Continue</button>
+    </div>
+  </div>
+
+  <div id="gameOver" class="overlay hidden">
+    <div class="modal wide">
+      <div class="round-kicker" id="goKicker">Game Over</div>
+      <h2 id="goTitle">Player 1 Wins!</h2>
+      <div id="goHigh" class="go-high hidden">New High Score!</div>
+      <div id="goTable" class="round-table"></div>
+      <div class="modal-buttons row">
+        <button class="btn gold" data-action="again">Play Again</button>
+        <button class="btn ghost" data-action="title">Title Screen</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="banner" class="banner hidden"><div id="bannerTop"></div><div id="bannerSub"></div></div>
+  <div id="replayTag" class="replay-tag hidden">INSTANT REPLAY</div>
+  <div id="floats" class="floats"></div>
+  <div id="toast" class="toast"></div>
+  <div id="fader"></div>
+</div>
+
+<script type="module" src="main.js?v=64"></script>
+</body>
+</html>
